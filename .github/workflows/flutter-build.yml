@@ -387,6 +387,10 @@ jobs:
         shell: bash
         run: echo "SODIUM_LIB_DIR=$VCPKG_ROOT/installed/${{ matrix.job.vcpkg-triplet }}/lib" >> "$GITHUB_ENV"
 
+      - name: Apply Duke Remote branding
+        shell: bash
+        run: bash duke/brand.sh
+
       - name: Build rustdesk
         run: |
           # Windows: build RustDesk

@@ -1,0 +1,17 @@
+name: Duke Remote Build
+
+# กด Run workflow ในแท็บ Actions เพื่อ build Duke Remote (Windows) จากโค้ดล่าสุด
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "ชื่อ release ที่จะสร้าง"
+        default: "duke-latest"
+
+jobs:
+  build:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: ${{ inputs.tag }}
