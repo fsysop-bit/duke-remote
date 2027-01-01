@@ -30,9 +30,16 @@ cp duke/icons/icon.png res/icon.png
 for f in 32x32.png 64x64.png 128x128.png 128x128@2x.png; do cp "duke/icons/$f" "res/$f"; done
 cp duke/icons/icon.svg flutter/assets/icon.svg
 
+# install_me ของ RustDesk คัดลอก rustdesk.exe แต่เรียกหา DukeRemote.exe → เพิ่มขั้นเปลี่ยนชื่อ exe
+win=src/platform/windows.rs
+perl -0pi -e 's/(md \\"\{path\}\\"\n\{copy_exe\}\n)/$1\{rename_exe\}\n/' "$win"
+perl -0pi -e 's/(        copy_exe = copy_exe_cmd\(&src_exe, &exe, &path\)\?,\n        import_config)/        rename_exe = rename_exe_cmd(&src_exe, &path)?,\n$1/' "$win"
+
 # ตรวจว่าเปลี่ยนจริง (ถ้าโค้ดต้นทางเปลี่ยนรูปแบบ ให้ build ล้มทันที ไม่ปล่อยตัวที่ยังเป็น RustDesk ออกไป)
 grep -q "\"$HOST\"" "$cfg"
 grep -q "$KEY" "$cfg"
 grep -qF "RwLock::new(\"$APP\"" "$cfg"
 grep -qF "L\"$APP\"" flutter/windows/runner/main.cpp
 echo "Duke branding applied: $APP -> $HOST"
+[ "$(grep -c "rename_exe = rename_exe_cmd" "$win")" = 2 ]
+[ "$(grep -c "^{rename_exe}$" "$win")" = 2 ]
