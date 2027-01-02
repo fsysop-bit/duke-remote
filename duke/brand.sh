@@ -35,6 +35,9 @@ win=src/platform/windows.rs
 perl -0pi -e 's/(md \\"\{path\}\\"\n\{copy_exe\}\n)/$1\{rename_exe\}\n/' "$win"
 perl -0pi -e 's/(        copy_exe = copy_exe_cmd\(&src_exe, &exe, &path\)\?,\n        import_config)/        rename_exe = rename_exe_cmd(&src_exe, &path)?,\n$1/' "$win"
 
+# ซ่อนไอคอน tray ของตัวรีโมท (หน้าโปรแกรม Duke Remote มีไอคอน tray ของตัวเองแล้ว)
+perl -pi -e 's/crate::ui_interface::get_builtin_option\(keys::OPTION_HIDE_TRAY\) == "Y"/true/g' src/tray.rs
+
 # ตรวจว่าเปลี่ยนจริง (ถ้าโค้ดต้นทางเปลี่ยนรูปแบบ ให้ build ล้มทันที ไม่ปล่อยตัวที่ยังเป็น RustDesk ออกไป)
 grep -q "\"$HOST\"" "$cfg"
 grep -q "$KEY" "$cfg"
@@ -43,3 +46,4 @@ grep -qF "L\"$APP\"" flutter/windows/runner/main.cpp
 echo "Duke branding applied: $APP -> $HOST"
 [ "$(grep -c "rename_exe = rename_exe_cmd" "$win")" = 2 ]
 [ "$(grep -c "^{rename_exe}$" "$win")" = 2 ]
+! grep -q "OPTION_HIDE_TRAY) == \"Y\"" src/tray.rs
