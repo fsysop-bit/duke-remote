@@ -32,8 +32,8 @@ cp duke/icons/icon.svg flutter/assets/icon.svg
 
 # install_me ของ RustDesk คัดลอก rustdesk.exe แต่เรียกหา DukeRemote.exe → เพิ่มขั้นเปลี่ยนชื่อ exe
 win=src/platform/windows.rs
-perl -0pi -e 's/(md \\"\{path\}\\"\n\{copy_exe\}\n)/$1\{rename_exe\}\n/' "$win"
-perl -0pi -e 's/(        copy_exe = copy_exe_cmd\(&src_exe, &exe, &path\)\?,\n        import_config)/        rename_exe = rename_exe_cmd(&src_exe, &path)?,\n$1/' "$win"
+perl -0pi -e 's/(md \\"\{path\}\\"(\r?\n)\{copy_exe\}\r?\n)/$1\{rename_exe\}$2/' "$win"
+perl -0pi -e 's/(\r?\n)(        copy_exe = copy_exe_cmd\(&src_exe, &exe, &path\)\?,\r?\n        import_config)/$1        rename_exe = rename_exe_cmd(&src_exe, &path)?,$1$2/' "$win"
 
 # ซ่อนไอคอน tray ของตัวรีโมท (หน้าโปรแกรม Duke Remote มีไอคอน tray ของตัวเองแล้ว)
 perl -pi -e 's/crate::ui_interface::get_builtin_option\(keys::OPTION_HIDE_TRAY\) == "Y"/true/g' src/tray.rs
@@ -45,5 +45,5 @@ grep -qF "RwLock::new(\"$APP\"" "$cfg"
 grep -qF "L\"$APP\"" flutter/windows/runner/main.cpp
 echo "Duke branding applied: $APP -> $HOST"
 [ "$(grep -c "rename_exe = rename_exe_cmd" "$win")" = 2 ]
-[ "$(grep -c "^{rename_exe}$" "$win")" = 2 ]
-! grep -q "OPTION_HIDE_TRAY) == \"Y\"" src/tray.rs
+[ "$(grep -c "^{rename_exe}" "$win")" = 2 ]
+if grep -q "OPTION_HIDE_TRAY) == \"Y\"" src/tray.rs; then echo "tray patch failed"; exit 1; fi
